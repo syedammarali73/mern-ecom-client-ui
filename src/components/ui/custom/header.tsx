@@ -8,10 +8,10 @@ import { useState } from "react";
 import { Tenant } from "@/lib/types";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-
+import logout from "@/lib/actions/logout";
 const CartCounterWithoutSSR = dynamic(() => import('./cart-counter'), { ssr: false });
 
-function Header({ tenants }: { tenants: Tenant[] }) {
+function Header({ tenants, isLoggedIn }: { tenants: Tenant[]; isLoggedIn: boolean }) {
     const router = useRouter();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [selectedRestaurant, setSelectedRestaurant] = useState('');
@@ -60,7 +60,15 @@ function Header({ tenants }: { tenants: Tenant[] }) {
                             <Phone />
                             <span>+91 123 456 7891</span>
                         </div>
-                        <Button>Logout</Button>
+                        {isLoggedIn ? (
+                            <form action={logout}>
+                                <Button type="submit">Logout</Button>
+                            </form>
+                        ) : (
+                            <Button type="button" onClick={() => router.push('/login')}>
+                                Login
+                            </Button>
+                        )}
                     </div>
                 </div>
                 {/*  mobile navbar  */}
@@ -107,7 +115,7 @@ function Header({ tenants }: { tenants: Tenant[] }) {
                     />
 
                     {/* Drawer */}
-                    <div className="relative h-full w-[80%] max-w-sm bg-white p-6">
+                    <div className="relative h-full w-[80%] max-w-sm overflow-y-auto bg-white p-6">
 
                         {/* Close */}
                         <button
@@ -172,10 +180,24 @@ function Header({ tenants }: { tenants: Tenant[] }) {
                                 <span>+91 123 456 7891</span>
                             </a>
 
-                            {/* Logout */}
-                            <Button className="mt-6 w-full">
-                                Logout
-                            </Button>
+                            {isLoggedIn ? (
+                                <form action={logout}>
+                                    <Button type="submit" className="mt-6 w-full">
+                                        Logout
+                                    </Button>
+                                </form>
+                            ) : (
+                                <Button
+                                    type="button"
+                                    className="mt-6 w-full"
+                                    onClick={() => {
+                                        setIsMenuOpen(false);
+                                        router.push('/login');
+                                    }}
+                                >
+                                    Login
+                                </Button>
+                            )}
                         </div>
                     </div>
                 </div>

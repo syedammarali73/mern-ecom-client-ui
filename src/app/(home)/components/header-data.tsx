@@ -1,12 +1,13 @@
 import Header from "@/components/ui/custom/header";
+import { getSession } from "@/lib/session";
 
 export default async function HeaderData() {
-    const tenantsResponse = await fetch(
-        `${process.env.BACKEND_URL}/api/auth/tenants?perPage=100`,
-        {
-            next: { revalidate: 3600 },
-        }
-    );
+    const [tenantsResponse, session] = await Promise.all([
+        fetch(`${process.env.BACKEND_URL}/api/auth/tenants?perPage=100`, {
+            cache: 'no-store',
+        }),
+        getSession(),
+    ]);
 
     if (!tenantsResponse.ok) {
         throw new Error('Unable to load tenants');
@@ -15,5 +16,5 @@ export default async function HeaderData() {
     const result = await tenantsResponse.json();
 
 
-    return <Header tenants={result.data} />;
+    return <Header tenants={result.data} isLoggedIn={session !== null} />;
 }

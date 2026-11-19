@@ -4,18 +4,34 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import login from "@/lib/actions/login";
 import { LockKeyhole, Mail, Pizza } from "lucide-react"
 import Image from "next/image";
-import { FormEvent, useState } from "react"
+import { useActionState, useEffect, useState } from "react"
+import { useRouter } from "next/navigation";
+// import { useFormState } from "react-dom";
 
 function LoginPage() {
+    const router = useRouter();
     const [remember, setRemember] = useState(true);
 
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
+    const initialState = { type: 'idle' as const, message: '' };
 
-        // TODO: Add your authentication logic here
-    };
+    // const [state, formAction] = useFormState(login, initialState);
+    const [state, formAction, isPending] = useActionState(login, initialState);
+
+    useEffect(() => {
+        if (state.type === 'success') {
+            router.replace('/');
+            router.refresh();
+        }
+    }, [router, state.type]);
+
+    // const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    //     event.preventDefault();
+
+    //     // TODO: Add your authentication logic here
+    // };
 
     return (
         <section className="flex min-h-screen w-full bg-orange-50">
@@ -49,9 +65,20 @@ function LoginPage() {
 
                         <CardContent>
                             <form
-                                onSubmit={handleSubmit}
+                                action={formAction}
+                                // onSubmit={handleSubmit}
                                 className="space-y-5"
                             >
+                                {state.type === 'error' && (
+                                    <p role="alert" className="text-sm text-red-600">
+                                        {state.message}
+                                    </p>
+                                )}
+                                {state.type === 'success' && (
+                                    <p role="status" className="text-sm text-green-700">
+                                        {state.message}
+                                    </p>
+                                )}
                                 {/* Email */}
                                 <div className="space-y-2">
                                     <Label htmlFor="email">
@@ -123,8 +150,9 @@ function LoginPage() {
                                 <Button
                                     type="submit"
                                     className="w-full bg-orange-500 hover:bg-orange-600"
+                                    disabled={isPending}
                                 >
-                                    Log in
+                                    {isPending ? 'Logging in…' : 'Log in'}
                                 </Button>
                             </form>
                         </CardContent>

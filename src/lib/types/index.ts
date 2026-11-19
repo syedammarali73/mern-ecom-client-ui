@@ -1,3 +1,8 @@
+export type Credentials = {
+    email: string;
+    password: string;
+};
+
 export type Topping = {
     _id: string;
     name: string;
