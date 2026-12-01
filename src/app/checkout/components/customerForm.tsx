@@ -30,7 +30,11 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 
-function CustomerForm() {
+function CustomerForm({
+    customer,
+}: {
+    customer: { firstName: string; lastName: string; email: string };
+}) {
 
     const [selectedAddress, setSelectedAddress] = useState('address-1');
     const [paymentMode, setPaymentMode] = useState('card');
@@ -63,7 +67,8 @@ function CustomerForm() {
                                         id="first-name"
                                         name="firstName"
                                         type="text"
-                                        placeholder="Enter your first name"
+                                        defaultValue={customer.firstName}
+                                        disabled
                                     />
                                 </div>
 
@@ -75,7 +80,8 @@ function CustomerForm() {
                                         id="last-name"
                                         name="lastName"
                                         type="text"
-                                        placeholder="Enter your last name"
+                                        defaultValue={customer.lastName}
+                                        disabled
                                     />
                                 </div>
                             </div>
@@ -87,7 +93,8 @@ function CustomerForm() {
                                     id="email"
                                     name="email"
                                     type="email"
-                                    placeholder="you@example.com"
+                                    defaultValue={customer.email}
+                                    disabled
                                 />
                             </div>
 

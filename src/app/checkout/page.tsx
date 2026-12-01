@@ -27,5 +27,5 @@ export default async function Checkout({
         redirect(`/login?${query.toString()}`);
     }
 
-    return <CustomerForm />;
+    return <CustomerForm customer={session.user} />;
 }
