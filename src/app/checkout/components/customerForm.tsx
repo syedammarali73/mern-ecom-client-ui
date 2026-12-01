@@ -29,15 +29,22 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
+import type { Customer } from '@/lib/types';
 
 function CustomerForm({
     customer,
+    user,
 }: {
-    customer: { firstName: string; lastName: string; email: string };
+    customer: Customer | null;
+    user: { firstName: string; lastName: string; email: string };
 }) {
-
-    const [selectedAddress, setSelectedAddress] = useState('address-1');
+    const addresses = customer?.addresses ?? [];
+    const defaultAddress = addresses.find((address) => address.isDefault)?.text
+        ?? addresses[0]?.text
+        ?? '';
+    const [selectedAddress, setSelectedAddress] = useState(defaultAddress);
     const [paymentMode, setPaymentMode] = useState('card');
+    const profile = customer ?? user;
 
     return (
         <main className="container mx-auto mt-8 px-4 pb-16 md:mt-12">
@@ -67,7 +74,7 @@ function CustomerForm({
                                         id="first-name"
                                         name="firstName"
                                         type="text"
-                                        defaultValue={customer.firstName}
+                                        defaultValue={profile.firstName}
                                         disabled
                                     />
                                 </div>
@@ -80,7 +87,7 @@ function CustomerForm({
                                         id="last-name"
                                         name="lastName"
                                         type="text"
-                                        defaultValue={customer.lastName}
+                                        defaultValue={profile.lastName}
                                         disabled
                                     />
                                 </div>
@@ -93,7 +100,7 @@ function CustomerForm({
                                     id="email"
                                     name="email"
                                     type="email"
-                                    defaultValue={customer.email}
+                                    defaultValue={profile.email}
                                     disabled
                                 />
                             </div>
@@ -149,70 +156,54 @@ function CustomerForm({
                                     </Dialog>
                                 </div>
 
-                                <RadioGroup
-                                    value={selectedAddress}
-                                    onValueChange={setSelectedAddress}
-                                    className="grid gap-3 sm:grid-cols-2"
-                                >
-                                    <Label
-                                        htmlFor="address-1"
-                                        className="cursor-pointer"
+                                {!customer && (
+                                    <p role="status" className="text-sm text-muted-foreground">
+                                        Saved customer details could not be loaded. Showing your account details instead.
+                                    </p>
+                                )}
+
+                                {addresses.length > 0 ? (
+                                    <RadioGroup
+                                        value={selectedAddress}
+                                        onValueChange={setSelectedAddress}
+                                        className="grid gap-3 sm:grid-cols-2"
                                     >
-                                        <Card className="h-full border-2 transition-colors hover:border-primary/50 peer-data-[state=checked]:border-primary">
-                                            <CardContent className="flex gap-3 p-4">
-                                                <RadioGroupItem
-                                                    value="address-1"
-                                                    id="address-1"
-                                                    className="mt-1"
-                                                />
+                                        {addresses.map((address, index) => {
+                                            const addressId = `address-${index}`;
 
-                                                <div className="space-y-1">
-                                                    <div className="flex items-center gap-2 font-medium">
-                                                        <MapPin className="size-4" />
-                                                        Home
-                                                    </div>
-
-                                                    <p className="text-sm leading-6 text-muted-foreground">
-                                                        123, ABC Street, Malad
-                                                        West, Mumbai,
-                                                        Maharashtra, India
-                                                        400064
-                                                    </p>
-                                                </div>
-                                            </CardContent>
-                                        </Card>
-                                    </Label>
-
-                                    <Label
-                                        htmlFor="address-2"
-                                        className="cursor-pointer"
-                                    >
-                                        <Card className="h-full border-2 transition-colors hover:border-primary/50">
-                                            <CardContent className="flex gap-3 p-4">
-                                                <RadioGroupItem
-                                                    value="address-2"
-                                                    id="address-2"
-                                                    className="mt-1"
-                                                />
-
-                                                <div className="space-y-1">
-                                                    <div className="flex items-center gap-2 font-medium">
-                                                        <MapPin className="size-4" />
-                                                        Office
-                                                    </div>
-
-                                                    <p className="text-sm leading-6 text-muted-foreground">
-                                                        Flat No. 501, Sunshine
-                                                        Apartments, Andheri
-                                                        East, Mumbai,
-                                                        Maharashtra, India
-                                                        400069
-                                                    </p>
-                                                </div>
-                                            </CardContent>
-                                        </Card>
-                                    </Label>
-                                </RadioGroup>
+                                            return (
+                                                <Label
+                                                    htmlFor={addressId}
+                                                    className="cursor-pointer"
+                                                    key={`${address.text}-${index}`}
+                                                >
+                                                    <Card className="h-full border-2 transition-colors hover:border-primary/50 peer-data-[state=checked]:border-primary">
+                                                        <CardContent className="flex gap-3 p-4">
+                                                            <RadioGroupItem
+                                                                value={address.text}
+                                                                id={addressId}
+                                                                className="mt-1"
+                                                            />
+                                                            <div className="space-y-1">
+                                                                <div className="flex items-center gap-2 font-medium">
+                                                                    <MapPin className="size-4" />
+                                                                    {address.isDefault ? 'Default address' : `Address ${index + 1}`}
+                                                                </div>
+                                                                <p className="text-sm leading-6 text-muted-foreground">
+                                                                    {address.text}
+                                                                </p>
+                                                            </div>
+                                                        </CardContent>
+                                                    </Card>
+                                                </Label>
+                                            );
+                                        })}
+                                    </RadioGroup>
+                                ) : (
+                                    <p className="text-sm text-muted-foreground">
+                                        No saved addresses yet.
+                                    </p>
+                                )}
                             </div>
 
                             {/* Payment */}

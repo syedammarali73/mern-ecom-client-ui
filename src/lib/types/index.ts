@@ -3,6 +3,20 @@ export type Credentials = {
     password: string;
 };
 
+export type CustomerAddress = {
+    text: string;
+    isDefault?: boolean;
+};
+
+export type Customer = {
+    _id: string;
+    userId: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    addresses: CustomerAddress[];
+};
+
 export type Topping = {
     _id: string;
     name: string;
