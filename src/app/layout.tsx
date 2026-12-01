@@ -6,6 +6,7 @@ import HeaderData from "./(home)/components/header-data";
 import StoreProvider from "./StoreProvider";
 import { Toaster } from "@/components/ui/toast";
 import Refresher from "@/components/ui/custom/refresher";
+import QueryProvider from "./QueryProvider";
 
 
 const manrope = Manrope({
@@ -25,13 +26,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <StoreProvider>
         <body className={cn("min-h-screen bg-background font-manrope antialiased", manrope.variable)}>
-          <Refresher>
-            <HeaderData />
-            <main>
-              {children}
-            </main>
-            <Toaster />
-          </Refresher>
+          <QueryProvider>
+            <Refresher>
+              <HeaderData />
+              <main>
+                {children}
+              </main>
+              <Toaster />
+            </Refresher>
+          </QueryProvider>
         </body>
       </StoreProvider>
     </html>
