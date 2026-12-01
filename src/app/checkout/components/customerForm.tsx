@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import {
     Coins,
     CreditCard,
@@ -30,6 +30,7 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 import type { Customer } from '@/lib/types';
+import { saveCustomerAddress } from '@/lib/actions/customer';
 
 function CustomerForm({
     customer,
@@ -38,13 +39,44 @@ function CustomerForm({
     customer: Customer | null;
     user: { firstName: string; lastName: string; email: string };
 }) {
-    const addresses = customer?.addresses ?? [];
+    const [addresses, setAddresses] = useState(customer?.addresses ?? []);
     const defaultAddress = addresses.find((address) => address.isDefault)?.text
         ?? addresses[0]?.text
         ?? '';
     const [selectedAddress, setSelectedAddress] = useState(defaultAddress);
     const [paymentMode, setPaymentMode] = useState('card');
+    const [addressDialogOpen, setAddressDialogOpen] = useState(false);
+    const [newAddress, setNewAddress] = useState('');
+    const [addressError, setAddressError] = useState('');
+    const [isSavingAddress, startSavingAddress] = useTransition();
     const profile = customer ?? user;
+
+    const handleSaveAddress = () => {
+        const text = newAddress.trim();
+        if (!text) {
+            setAddressError('Enter an address before saving.');
+            return;
+        }
+
+        if (!customer) {
+            setAddressError('Customer details are unavailable. Reload checkout and try again.');
+            return;
+        }
+
+        setAddressError('');
+        startSavingAddress(async () => {
+            const result = await saveCustomerAddress(customer._id, text);
+            if (!result.customer) {
+                setAddressError(result.error ?? 'Could not save the address. Please try again.');
+                return;
+            }
+
+            setAddresses(result.customer.addresses);
+            setSelectedAddress(text);
+            setNewAddress('');
+            setAddressDialogOpen(false);
+        });
+    };
 
     return (
         <main className="container mx-auto mt-8 px-4 pb-16 md:mt-12">
@@ -116,9 +148,13 @@ function CustomerForm({
                                         </p>
                                     </div>
 
-                                    <Dialog>
+                                    <Dialog
+                                        open={addressDialogOpen}
+                                        onOpenChange={setAddressDialogOpen}
+                                    >
                                         <DialogTrigger
-                                            type='button'
+                                            type="button"
+                                            disabled={!customer}
                                             className="inline-flex h-9 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium text-primary underline-offset-4 hover:underline"
                                         >
                                             <span>Add address</span>
@@ -142,14 +178,26 @@ function CustomerForm({
                                                 </Label>
                                                 <Textarea
                                                     id="new-address"
+                                                    value={newAddress}
+                                                    onChange={(event) => setNewAddress(event.target.value)}
                                                     placeholder="Enter your complete delivery address..."
                                                     className="min-h-28"
+                                                    disabled={isSavingAddress}
                                                 />
+                                                {addressError && (
+                                                    <p role="alert" className="text-sm text-destructive">
+                                                        {addressError}
+                                                    </p>
+                                                )}
                                             </div>
 
                                             <DialogFooter>
-                                                <Button type="button">
-                                                    Save address
+                                                <Button
+                                                    type="button"
+                                                    onClick={handleSaveAddress}
+                                                    disabled={isSavingAddress || !newAddress.trim()}
+                                                >
+                                                    {isSavingAddress ? 'Saving…' : 'Save address'}
                                                 </Button>
                                             </DialogFooter>
                                         </DialogContent>
