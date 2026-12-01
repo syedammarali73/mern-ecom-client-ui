@@ -214,7 +214,7 @@ function CustomerForm({
                                     <RadioGroup
                                         value={selectedAddress}
                                         onValueChange={setSelectedAddress}
-                                        className="grid gap-3 sm:grid-cols-2"
+                                        className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2"
                                     >
                                         {addresses.map((address, index) => {
                                             const addressId = `address-${index}`;
@@ -222,22 +222,22 @@ function CustomerForm({
                                             return (
                                                 <Label
                                                     htmlFor={addressId}
-                                                    className="cursor-pointer"
+                                                    className="w-full min-w-0 cursor-pointer"
                                                     key={`${address.text}-${index}`}
                                                 >
-                                                    <Card className="h-full border-2 transition-colors hover:border-primary/50 peer-data-[state=checked]:border-primary">
-                                                        <CardContent className="flex gap-3 p-4">
+                                                    <Card className="h-full w-full min-w-0 border-2 transition-colors hover:border-primary/50 has-[[data-checked]]:border-primary">
+                                                        <CardContent className="flex min-h-28 items-start gap-3 p-4">
                                                             <RadioGroupItem
                                                                 value={address.text}
                                                                 id={addressId}
                                                                 className="mt-1"
                                                             />
-                                                            <div className="space-y-1">
+                                                            <div className="min-w-0 flex-1 space-y-1">
                                                                 <div className="flex items-center gap-2 font-medium">
                                                                     <MapPin className="size-4" />
                                                                     {address.isDefault ? 'Default address' : `Address ${index + 1}`}
                                                                 </div>
-                                                                <p className="text-sm leading-6 text-muted-foreground">
+                                                                <p className="break-words text-sm leading-6 text-muted-foreground">
                                                                     {address.text}
                                                                 </p>
                                                             </div>
