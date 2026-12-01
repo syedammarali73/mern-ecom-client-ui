@@ -69,6 +69,7 @@ function LoginPage() {
                                 // onSubmit={handleSubmit}
                                 className="space-y-5"
                             >
+                                <input type="hidden" name="remember" value={remember ? 'true' : 'false'} />
                                 {state.type === 'error' && (
                                     <p role="alert" className="text-sm text-red-600">
                                         {state.message}

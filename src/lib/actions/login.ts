@@ -12,6 +12,7 @@ export type LoginState = {
 export default async function login(_prevState: LoginState, formData: FormData): Promise<LoginState> {
     const email = formData.get('email');
     const password = formData.get('password');
+    const remember = formData.get('remember') === 'true';
 
     if (typeof email !== 'string' || typeof password !== 'string') {
         return { type: 'error', message: 'Email and password are required.' };
@@ -34,8 +35,9 @@ export default async function login(_prevState: LoginState, formData: FormData):
         const options = {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax' as const,
+            sameSite: 'strict' as const,
             path: '/',
+            ...(remember ? { maxAge: 60 * 60 * 24 * 30 } : {}),
         };
 
         cookieStore.set('accessToken', accessToken, options);
