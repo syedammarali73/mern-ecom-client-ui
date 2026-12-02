@@ -65,7 +65,7 @@ export async function PATCH(request: Request) {
         return Response.json({ message: 'Authentication required.' }, { status: 401, headers: NO_STORE });
     }
 
-    let body: { customerId?: unknown; address?: unknown };
+    let body: { customerId?: unknown; addressId?: unknown; address?: unknown };
     try {
         body = await request.json();
     } catch {
@@ -81,9 +81,16 @@ export async function PATCH(request: Request) {
     }
 
     try {
+        const backendPath = typeof body.addressId === 'string' && body.addressId
+            ? `${CUSTOMER_ENDPOINT}/${encodeURIComponent(body.customerId)}/addresses/${encodeURIComponent(body.addressId)}`
+            : `${CUSTOMER_ENDPOINT}/addresses/${encodeURIComponent(body.customerId)}`;
+        const backendBody = typeof body.addressId === 'string' && body.addressId
+            ? { text: body.address.trim() }
+            : { address: body.address.trim() };
+
         const response = await backendApi.patch<unknown>(
-            `${CUSTOMER_ENDPOINT}/addresses/${encodeURIComponent(body.customerId)}`,
-            { addresses: body.address.trim() },
+            backendPath,
+            backendBody,
             { headers: { Authorization: `Bearer ${accessToken}` } },
         );
 

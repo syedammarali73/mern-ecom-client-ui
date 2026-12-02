@@ -4,6 +4,7 @@ export type Credentials = {
 };
 
 export type CustomerAddress = {
+    _id?: string;
     text: string;
     isDefault?: boolean;
 };

@@ -141,16 +141,18 @@ function CustomerForm({
                                         className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2"
                                     >
                                         {addresses.map((address, index) => {
-                                            const addressId = `address-${index}`;
+                                            const addressId = `address-${address._id ?? index}`;
 
                                             return (
-                                                <Label
-                                                    htmlFor={addressId}
-                                                    className="w-full min-w-0 cursor-pointer"
-                                                    key={`${address.text}-${index}`}
+                                                <Card
+                                                    key={address._id ?? `${address.text}-${index}`}
+                                                    className="h-full w-full min-w-0 border-2 transition-colors hover:border-primary/50 has-[[data-checked]]:border-primary"
                                                 >
-                                                    <Card className="h-full w-full min-w-0 border-2 transition-colors hover:border-primary/50 has-[[data-checked]]:border-primary">
-                                                        <CardContent className="flex min-h-28 items-start gap-3 p-4">
+                                                    <CardContent className="flex min-h-28 items-start gap-3 p-4">
+                                                        <Label
+                                                            htmlFor={addressId}
+                                                            className="flex min-w-0 flex-1 cursor-pointer items-start gap-3"
+                                                        >
                                                             <RadioGroupItem
                                                                 value={address.text}
                                                                 id={addressId}
@@ -165,9 +167,16 @@ function CustomerForm({
                                                                     {address.text}
                                                                 </p>
                                                             </div>
-                                                        </CardContent>
-                                                    </Card>
-                                                </Label>
+                                                        </Label>
+                                                        {address._id && (
+                                                            <AddAddress
+                                                                customerId={customer?._id}
+                                                                addressToEdit={address}
+                                                                onAddressUpdated={setSelectedAddress}
+                                                            />
+                                                        )}
+                                                    </CardContent>
+                                                </Card>
                                             );
                                         })}
                                     </RadioGroup>

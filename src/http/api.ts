@@ -19,3 +19,10 @@ export const addAddress = (customerId: string, address: string) =>
         customerId,
         address,
     });
+
+export const updateAddress = (customerId: string, addressId: string, address: string) =>
+    internalApi.patch<Customer>(`${ORDER_SERVICE_PREFIX}/customer`, {
+        customerId,
+        addressId,
+        address,
+    });
