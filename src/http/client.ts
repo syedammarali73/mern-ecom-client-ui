@@ -2,8 +2,20 @@ import axios from "axios";
 
 const AUTH_SERVICE = '/api/auth';
 
-export const api = axios.create({
-    baseURL: process.env.BACKEND_URL,
+const backendConfig = {
+    baseURL: process.env.NEXT_PUBLIC_BACKEND_URL,
+    withCredentials: true,
+    headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+    },
+};
+
+export const api = axios.create(backendConfig);
+
+// Browser requests to Next.js API routes stay on the app's origin.
+export const internalApi = axios.create({
+    baseURL: '/',
     withCredentials: true,
     headers: {
         "Content-Type": "application/json",
@@ -13,7 +25,7 @@ export const api = axios.create({
 
 const refreshToken = async () => {
     await axios.post(
-        `${process.env.BACKEND_URL}${AUTH_SERVICE}/auth/refresh`,
+        `${process.env.NEXT_PUBLIC_BACKEND_URL}${AUTH_SERVICE}/auth/refresh`,
         {},
         { withCredentials: true },
     );

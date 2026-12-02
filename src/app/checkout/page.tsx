@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation';
 
 import { getSession } from '@/lib/session';
-import { getOrderCustomer } from '@/lib/order-service';
 import CustomerForm from './components/customerForm';
 
 type CheckoutSearchParams = Record<string, string | string[] | undefined>;
@@ -11,11 +10,7 @@ export default async function Checkout({
 }: {
     searchParams: Promise<CheckoutSearchParams>;
 }) {
-    const [params, session, customer] = await Promise.all([
-        searchParams,
-        getSession(),
-        getOrderCustomer(),
-    ]);
+    const [params, session] = await Promise.all([searchParams, getSession()]);
 
     const query = new URLSearchParams();
     for (const [key, value] of Object.entries(params)) {
@@ -32,5 +27,5 @@ export default async function Checkout({
         redirect(`/login?${query.toString()}`);
     }
 
-    return <CustomerForm customer={customer} user={session.user} />;
+    return <CustomerForm user={session.user} />;
 }

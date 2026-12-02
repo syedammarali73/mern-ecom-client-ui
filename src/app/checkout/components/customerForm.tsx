@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
     Coins,
     CreditCard,
@@ -30,26 +31,36 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 import type { Customer } from '@/lib/types';
-import { saveCustomerAddress } from '@/lib/actions/customer';
+import { addAddress, getCustomer } from '@/http/api';
 
 function CustomerForm({
-    customer,
     user,
 }: {
-    customer: Customer | null;
     user: { firstName: string; lastName: string; email: string };
 }) {
-    const [addresses, setAddresses] = useState(customer?.addresses ?? []);
+    const queryClient = useQueryClient();
+    const { data: customer, isPending: isCustomerLoading, isError: customerLoadFailed } = useQuery<Customer>({
+        queryKey: ['customer'],
+        queryFn: async () => (await getCustomer()).data,
+        retry: 1,
+    });
+    const addresses = customer?.addresses ?? [];
     const defaultAddress = addresses.find((address) => address.isDefault)?.text
         ?? addresses[0]?.text
         ?? '';
-    const [selectedAddress, setSelectedAddress] = useState(defaultAddress);
+    const [selectedAddress, setSelectedAddress] = useState('');
     const [paymentMode, setPaymentMode] = useState('card');
     const [addressDialogOpen, setAddressDialogOpen] = useState(false);
     const [newAddress, setNewAddress] = useState('');
     const [addressError, setAddressError] = useState('');
     const [isSavingAddress, startSavingAddress] = useTransition();
     const profile = customer ?? user;
+
+    useEffect(() => {
+        if (!selectedAddress && defaultAddress) {
+            setSelectedAddress(defaultAddress);
+        }
+    }, [defaultAddress, selectedAddress]);
 
     const handleSaveAddress = () => {
         const text = newAddress.trim();
@@ -65,16 +76,15 @@ function CustomerForm({
 
         setAddressError('');
         startSavingAddress(async () => {
-            const result = await saveCustomerAddress(customer._id, text);
-            if (!result.customer) {
-                setAddressError(result.error ?? 'Could not save the address. Please try again.');
-                return;
+            try {
+                const { data: updatedCustomer } = await addAddress(customer._id, text);
+                queryClient.setQueryData<Customer>(['customer'], updatedCustomer);
+                setSelectedAddress(text);
+                setNewAddress('');
+                setAddressDialogOpen(false);
+            } catch {
+                setAddressError('Could not save the address. Please try again.');
             }
-
-            setAddresses(result.customer.addresses);
-            setSelectedAddress(text);
-            setNewAddress('');
-            setAddressDialogOpen(false);
         });
     };
 
@@ -106,7 +116,7 @@ function CustomerForm({
                                         id="first-name"
                                         name="firstName"
                                         type="text"
-                                        defaultValue={profile.firstName}
+                                        value={profile.firstName}
                                         disabled
                                     />
                                 </div>
@@ -119,7 +129,7 @@ function CustomerForm({
                                         id="last-name"
                                         name="lastName"
                                         type="text"
-                                        defaultValue={profile.lastName}
+                                        value={profile.lastName}
                                         disabled
                                     />
                                 </div>
@@ -132,7 +142,7 @@ function CustomerForm({
                                     id="email"
                                     name="email"
                                     type="email"
-                                    defaultValue={profile.email}
+                                    value={profile.email}
                                     disabled
                                 />
                             </div>
@@ -204,13 +214,17 @@ function CustomerForm({
                                     </Dialog>
                                 </div>
 
-                                {!customer && (
+                                {customerLoadFailed && (
                                     <p role="status" className="text-sm text-muted-foreground">
                                         Saved customer details could not be loaded. Showing your account details instead.
                                     </p>
                                 )}
 
-                                {addresses.length > 0 ? (
+                                {isCustomerLoading ? (
+                                    <p role="status" className="text-sm text-muted-foreground">
+                                        Loading saved addresses…
+                                    </p>
+                                ) : customer && addresses.length > 0 ? (
                                     <RadioGroup
                                         value={selectedAddress}
                                         onValueChange={setSelectedAddress}
@@ -247,11 +261,11 @@ function CustomerForm({
                                             );
                                         })}
                                     </RadioGroup>
-                                ) : (
+                                ) : customer ? (
                                     <p className="text-sm text-muted-foreground">
                                         No saved addresses yet.
                                     </p>
-                                )}
+                                ) : null}
                             </div>
 
                             {/* Payment */}
