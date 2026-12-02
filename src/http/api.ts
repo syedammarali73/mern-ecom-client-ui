@@ -26,3 +26,8 @@ export const updateAddress = (customerId: string, addressId: string, address: st
         addressId,
         address,
     });
+
+export const deleteAddress = (customerId: string, addressId: string) =>
+    internalApi.delete<Customer>(`${ORDER_SERVICE_PREFIX}/customer`, {
+        data: { customerId, addressId },
+    });

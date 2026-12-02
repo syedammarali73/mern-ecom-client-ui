@@ -106,3 +106,44 @@ export async function PATCH(request: Request) {
         return orderServiceError(error, 'Could not save the address through the order service.');
     }
 }
+
+export async function DELETE(request: Request) {
+    const accessToken = await getAccessToken();
+    if (!accessToken) {
+        return Response.json({ message: 'Authentication required.' }, { status: 401, headers: NO_STORE });
+    }
+
+    let body: { customerId?: unknown; addressId?: unknown };
+    try {
+        body = await request.json();
+    } catch {
+        return Response.json({ message: 'Invalid request body.' }, { status: 400, headers: NO_STORE });
+    }
+
+    if (
+        typeof body.customerId !== 'string' ||
+        !body.customerId ||
+        typeof body.addressId !== 'string' ||
+        !body.addressId
+    ) {
+        return Response.json({ message: 'Customer ID and address ID are required.' }, { status: 400, headers: NO_STORE });
+    }
+
+    try {
+        const response = await backendApi.delete<unknown>(
+            `${CUSTOMER_ENDPOINT}/${encodeURIComponent(body.customerId)}/addresses/${encodeURIComponent(body.addressId)}`,
+            { headers: { Authorization: `Bearer ${accessToken}` } },
+        );
+
+        if (!isCustomer(response.data)) {
+            return Response.json(
+                { message: 'The address could not be deleted for this customer.' },
+                { status: 404, headers: NO_STORE },
+            );
+        }
+
+        return Response.json(response.data, { headers: NO_STORE });
+    } catch (error) {
+        return orderServiceError(error, 'Could not delete the address through the order service.');
+    }
+}

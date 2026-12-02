@@ -6,7 +6,7 @@ import {
     Coins,
     CreditCard,
     MapPin,
-    ShoppingBag,
+    ShoppingBag
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -20,9 +20,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
-import type { Customer } from '@/lib/types';
 import { getCustomer } from '@/http/api';
+import type { Customer } from '@/lib/types';
 import AddAddress from './addAddress';
+import DeleteAddress from './deleteAddress';
 
 function CustomerForm({
     user,
@@ -142,6 +143,7 @@ function CustomerForm({
                                     >
                                         {addresses.map((address, index) => {
                                             const addressId = `address-${address._id ?? index}`;
+                                            const addressMongoId = address._id;
 
                                             return (
                                                 <Card
@@ -168,12 +170,29 @@ function CustomerForm({
                                                                 </p>
                                                             </div>
                                                         </Label>
-                                                        {address._id && (
-                                                            <AddAddress
-                                                                customerId={customer?._id}
-                                                                addressToEdit={address}
-                                                                onAddressUpdated={setSelectedAddress}
-                                                            />
+                                                        {addressMongoId && (
+                                                            <>
+                                                                <AddAddress
+                                                                    customerId={customer?._id}
+                                                                    addressToEdit={address}
+                                                                    onAddressUpdated={setSelectedAddress}
+                                                                />
+                                                                {customer?._id && (
+                                                                    <DeleteAddress
+                                                                        customerId={customer._id}
+                                                                        addressId={addressMongoId}
+                                                                        addressText={address.text}
+                                                                        onDeleted={(updatedCustomer) => {
+                                                                            if (selectedAddress !== address.text) return;
+                                                                            setSelectedAddress(
+                                                                                updatedCustomer.addresses.find((savedAddress) => savedAddress.isDefault)?.text
+                                                                                ?? updatedCustomer.addresses[0]?.text
+                                                                                ?? '',
+                                                                            );
+                                                                        }}
+                                                                    />
+                                                                )}
+                                                            </>
                                                         )}
                                                     </CardContent>
                                                 </Card>
