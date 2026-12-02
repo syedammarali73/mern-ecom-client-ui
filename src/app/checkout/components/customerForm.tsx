@@ -1,12 +1,11 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
     Coins,
     CreditCard,
     MapPin,
-    Plus,
     ShoppingBag,
 } from 'lucide-react';
 
@@ -17,28 +16,19 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 import type { Customer } from '@/lib/types';
-import { addAddress, getCustomer } from '@/http/api';
+import { getCustomer } from '@/http/api';
+import AddAddress from './addAddress';
 
 function CustomerForm({
     user,
 }: {
     user: { firstName: string; lastName: string; email: string };
 }) {
-    const queryClient = useQueryClient();
     const { data: customer, isPending: isCustomerLoading, isError: customerLoadFailed } = useQuery<Customer>({
         queryKey: ['customer'],
         queryFn: async () => (await getCustomer()).data,
@@ -50,10 +40,6 @@ function CustomerForm({
         ?? '';
     const [selectedAddress, setSelectedAddress] = useState('');
     const [paymentMode, setPaymentMode] = useState('card');
-    const [addressDialogOpen, setAddressDialogOpen] = useState(false);
-    const [newAddress, setNewAddress] = useState('');
-    const [addressError, setAddressError] = useState('');
-    const [isSavingAddress, startSavingAddress] = useTransition();
     const profile = customer ?? user;
 
     useEffect(() => {
@@ -61,32 +47,6 @@ function CustomerForm({
             setSelectedAddress(defaultAddress);
         }
     }, [defaultAddress, selectedAddress]);
-
-    const handleSaveAddress = () => {
-        const text = newAddress.trim();
-        if (!text) {
-            setAddressError('Enter an address before saving.');
-            return;
-        }
-
-        if (!customer) {
-            setAddressError('Customer details are unavailable. Reload checkout and try again.');
-            return;
-        }
-
-        setAddressError('');
-        startSavingAddress(async () => {
-            try {
-                const { data: updatedCustomer } = await addAddress(customer._id, text);
-                queryClient.setQueryData<Customer>(['customer'], updatedCustomer);
-                setSelectedAddress(text);
-                setNewAddress('');
-                setAddressDialogOpen(false);
-            } catch {
-                setAddressError('Could not save the address. Please try again.');
-            }
-        });
-    };
 
     return (
         <main className="container mx-auto mt-8 px-4 pb-16 md:mt-12">
@@ -158,60 +118,10 @@ function CustomerForm({
                                         </p>
                                     </div>
 
-                                    <Dialog
-                                        open={addressDialogOpen}
-                                        onOpenChange={setAddressDialogOpen}
-                                    >
-                                        <DialogTrigger
-                                            type="button"
-                                            disabled={!customer}
-                                            className="inline-flex h-9 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium text-primary underline-offset-4 hover:underline"
-                                        >
-                                            <span>Add address</span>
-                                            <Plus className="mr-1.5 size-4" />
-                                        </DialogTrigger>
-
-                                        <DialogContent className="sm:max-w-106.25">
-                                            <DialogHeader>
-                                                <DialogTitle>
-                                                    Add new address
-                                                </DialogTitle>
-                                                <DialogDescription>
-                                                    Save an address for your
-                                                    future orders.
-                                                </DialogDescription>
-                                            </DialogHeader>
-
-                                            <div className="grid gap-2 py-4">
-                                                <Label htmlFor="new-address">
-                                                    Address
-                                                </Label>
-                                                <Textarea
-                                                    id="new-address"
-                                                    value={newAddress}
-                                                    onChange={(event) => setNewAddress(event.target.value)}
-                                                    placeholder="Enter your complete delivery address..."
-                                                    className="min-h-28"
-                                                    disabled={isSavingAddress}
-                                                />
-                                                {addressError && (
-                                                    <p role="alert" className="text-sm text-destructive">
-                                                        {addressError}
-                                                    </p>
-                                                )}
-                                            </div>
-
-                                            <DialogFooter>
-                                                <Button
-                                                    type="button"
-                                                    onClick={handleSaveAddress}
-                                                    disabled={isSavingAddress || !newAddress.trim()}
-                                                >
-                                                    {isSavingAddress ? 'Saving…' : 'Save address'}
-                                                </Button>
-                                            </DialogFooter>
-                                        </DialogContent>
-                                    </Dialog>
+                                    <AddAddress
+                                        customerId={customer?._id}
+                                        onAddressAdded={setSelectedAddress}
+                                    />
                                 </div>
 
                                 {customerLoadFailed && (
